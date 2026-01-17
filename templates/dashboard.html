@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    /* Grey Highlight Style */
+    .highlight-row {
+      background-color: #e9ecef !important; /* Light Grey Color */
+      transition: background-color 0.5s ease;
+    }
+    /* Table row hover effect */
+    .table-hover tbody tr:hover {
+      background-color: #f1f1f1;
+    }
+  </style>
+</head>
+
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="/dashboard">Employee System</a>
+    <div>
+      <a class="btn btn-success btn-sm" href="/register">Add Employee</a>
+      <a class="btn btn-danger btn-sm" href="/logout">Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container mt-4">
+
+  {% include "messages.html" %}
+
+  <form action="/search" method="POST" class="row g-2 mb-3">
+    <div class="col-md-10">
+      <input class="form-control" name="department" placeholder="Search by Department (e.g. CSE, IT, AI)"
+             value="{{ request.form.department if request.form.department }}">
+    </div>
+    <div class="col-md-2">
+      <button class="btn btn-primary w-100">Search</button>
+    </div>
+  </form>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover text-center bg-white">
+      <thead class="table-dark">
+        <tr>
+          <th>Emp ID</th>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Mobile</th>
+          <th>Dept</th>
+          <th>Image</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in employees %}
+        {# Backend logic to check if department matches search query #}
+        {% set search_val = request.form.get('department', '').strip().lower() %}
+        {% set is_match = search_val != '' and e.department.lower() == search_val %}
+        
+        <tr class="{{ 'highlight-row' if is_match else '' }}" data-dept="{{ e.department }}">
+          <td>{{ e.emp_id }}</td>
+          <td class="text-capitalize">{{ e.name }}</td>
+          <td>{{ e.email }}</td>
+          <td>{{ e.mobile }}</td>
+          <td>{{ e.department }}</span></td>          <td>
+            {% if e.image %}
+              <img src="/static/uploads/{{ e.image }}" width="40" height="40" class="rounded-circle border">
+            {% else %}
+              <img src="/static/uploads/default.png" width="40" height="40" class="rounded-circle border">
+            {% endif %}
+          </td>
+          <td>
+            <a class="btn btn-warning btn-sm" href="/edit/{{ e.id }}">Edit</a>
+            <a class="btn btn-danger btn-sm" href="/delete/{{ e.id }}"
+               onclick="return confirm('Delete this employee?')">Delete</a>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  setTimeout(function () {
+    let alerts = document.querySelectorAll('.alert');
+    alerts.forEach(function (alert) {
+      let bsAlert = new bootstrap.Alert(alert);
+      bsAlert.close();
+    });
+  }, 3000);
+</script>
+
+</body>
+</html>
